@@ -8,15 +8,36 @@ import {
   EmptyState,
   Icon,
   ListDivider,
+  LoadingState,
   ScreenContainer,
   SectionHeader,
 } from '@/components';
-import { useTheme } from '@/context';
+import { useTheme, useWorkoutPlans } from '@/context';
 import { demoPlans } from '@/mocks/demo';
 
+import { UserPlanDetail } from './UserPlanDetail';
+
+/** `/plans/[id]`: the user's saved plan, otherwise an example program. */
 export function PlanDetailScreen() {
+  const params = useLocalSearchParams<{ id: string | string[] }>();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  const { getPlan, hasLoaded } = useWorkoutPlans();
+  const userPlan = id ? getPlan(id) : undefined;
+  const isExample = demoPlans.some((item) => item.id === id);
+
+  if (userPlan) return <UserPlanDetail plan={userPlan} />;
+  if (!hasLoaded && !isExample) {
+    return (
+      <ScreenContainer>
+        <LoadingState label="Wczytywanie planu…" />
+      </ScreenContainer>
+    );
+  }
+  return <ExamplePlanDetail id={id} />;
+}
+
+function ExamplePlanDetail({ id }: { id: string | undefined }) {
   const { colors } = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
   const plan = demoPlans.find((item) => item.id === id);
 
   if (!plan) {
@@ -24,8 +45,8 @@ export function PlanDetailScreen() {
       <ScreenContainer>
         <EmptyState
           icon="info"
-          title="Nie znaleziono programu"
-          description="Ten program nie występuje w katalogu przykładów."
+          title="Nie znaleziono planu"
+          description="Ten plan mógł zostać usunięty albo nie istnieje."
           actionLabel="Wróć do planów"
           onActionPress={() => router.replace('/plans')}
         />
@@ -76,8 +97,10 @@ export function PlanDetailScreen() {
 
       <EmptyState
         icon="info"
-        title="Szczegóły ćwiczeń wkrótce"
-        description="Lista ćwiczeń, edycja i zapisywanie planów pojawią się w kolejnym etapie."
+        title="To przykładowy układ"
+        description="Programy przykładowe pokazują tylko podział tygodnia. Własny plan z ćwiczeniami, seriami i przerwami utworzysz w kreatorze."
+        actionLabel="Utwórz własny plan"
+        onActionPress={() => router.push('/plans/editor')}
       />
     </ScreenContainer>
   );

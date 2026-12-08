@@ -14,13 +14,30 @@ export interface WgerPaginatedResponse<T> {
   results: T[];
 }
 
-/** Raw exercise shape from wger — normalized to domain Exercise later. */
+type WgerNamed = number | { id: number; name?: string | null; name_en?: string | null };
+
+export interface WgerTranslation {
+  id?: number;
+  name?: string | null;
+  /** wger language id (2 = English). */
+  language?: number | null;
+  description?: string | null;
+}
+
+/**
+ * Raw exercise shape from `/exerciseinfo/`. Every field is optional on purpose:
+ * the catalog is community-edited and older/newer API versions differ
+ * (`translations[]` vs a top-level `name`). Normalized to the domain
+ * `Exercise` in `src/utils/exercises.ts` before it reaches the UI.
+ */
 export interface WgerExerciseInfo {
   id: number;
-  name?: string;
   uuid?: string;
-  category?: number | { id: number; name: string };
-  equipment?: Array<number | { id: number; name: string }>;
-  muscles?: Array<number | { id: number; name: string }>;
+  name?: string | null;
+  category?: WgerNamed | null;
+  equipment?: WgerNamed[] | null;
+  muscles?: WgerNamed[] | null;
+  muscles_secondary?: WgerNamed[] | null;
+  translations?: WgerTranslation[] | null;
   description?: string;
 }

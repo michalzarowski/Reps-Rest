@@ -29,17 +29,41 @@ export type WeightUnit = 'kg' | 'lb';
 
 export type ExerciseSource = 'wger' | 'custom';
 
+/**
+ * Exercise in the app's own model. Catalog data from wger is normalized into
+ * this shape (`id` = `wger:<id>`); custom exercises use `custom_<…>` ids.
+ */
 export interface Exercise {
   id: string;
   name: string;
+  /** Readable muscle names (may be empty — wger does not fill every field). */
   muscleGroups: string[];
   equipment: string[];
+  /** Body-part category (wger category or chosen for a custom exercise). */
+  category: string | null;
   source: ExerciseSource;
   isCustom: boolean;
+  /** Original wger exercise id, when `source === 'wger'`. */
+  wgerId?: number | null;
+}
+
+export interface CustomExerciseDraft {
+  name: string;
+  category: string | null;
+  muscleGroups: string[];
+  equipment: string[];
 }
 
 export interface WorkoutPlanItem {
+  /** Stable item id (the same exercise may appear twice in one plan). */
+  id: string;
   exerciseId: string;
+  /**
+   * Snapshot of the exercise at the time it was added, so a saved plan opens
+   * offline and survives catalog changes.
+   */
+  exercise: Exercise;
+  /** 0-based position in the plan. */
   order: number;
   sets: number;
   repMin: number;
@@ -51,9 +75,35 @@ export interface WorkoutPlanItem {
 export interface WorkoutPlan {
   id: string;
   name: string;
+  notes?: string;
   createdAt: string;
   updatedAt: string;
   items: WorkoutPlanItem[];
+}
+
+/** Plan being edited (new or existing) before it is saved. */
+export interface WorkoutPlanDraft {
+  /** `null` for a plan that has not been saved yet. */
+  planId: string | null;
+  name: string;
+  notes: string;
+  items: WorkoutPlanItem[];
+}
+
+export interface PlanItemDraft {
+  sets: number;
+  repMin: number;
+  repMax: number;
+  restSeconds: number;
+  notes?: string;
+}
+
+export interface ExerciseCatalogPage {
+  exercises: Exercise[];
+  /** Total number of exercises matching the filter on the server. */
+  total: number;
+  hasMore: boolean;
+  nextOffset: number;
 }
 
 /**

@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { IconButton, ScreenContainer, ScreenHeader } from '@/components';
-import { useBodyWeight, useRecords, useSettings } from '@/context';
+import { useBodyWeight, useRecords, useSettings, useWorkoutPlans } from '@/context';
 import { buildRecordsOverview } from '@/utils';
 import { computeWeightTrend, describeWeightTrend } from '@/utils/bodyWeight';
 
@@ -34,6 +34,7 @@ export function HomeScreen() {
   const { records, isLoading, error, reloadRecords } = useRecords();
   const overview = useMemo(() => buildRecordsOverview(records, 3), [records]);
   const { entries: weightEntries } = useBodyWeight();
+  const { plans } = useWorkoutPlans();
   const { settings } = useSettings();
   const trendTitle = useMemo(
     () => describeWeightTrend(computeWeightTrend(weightEntries), settings.bodyGoal).title,
@@ -57,7 +58,7 @@ export function HomeScreen() {
 
       <View className="gap-8">
         {/* Plany treningowe nie są jeszcze utrwalane — karta pokazuje uczciwy pusty stan. */}
-        <PlanCard plan={null} />
+        <PlanCard plan={plans[0] ?? null} />
         <QuickTools />
         <ProgressSummary
           overview={overview}

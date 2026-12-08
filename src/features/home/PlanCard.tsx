@@ -4,20 +4,11 @@ import { Text, View } from "react-native";
 import { Button, contentGlow, GlassSurface, Icon } from "@/components";
 import { useTheme } from "@/context";
 import type { WorkoutPlan } from "@/types";
+import { exerciseCountLabel } from "@/utils/workoutPlans";
 
 interface PlanCardProps {
-  /** do implementacji */
+  /** Most recently updated saved plan, or null when there is none. */
   plan: WorkoutPlan | null;
-}
-
-function exerciseCountLabel(count: number): string {
-  if (count === 1) return "1 ćwiczenie";
-  const lastTwo = count % 100;
-  const last = count % 10;
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) {
-    return `${count} ćwiczenia`;
-  }
-  return `${count} ćwiczeń`;
 }
 
 /**
@@ -61,13 +52,13 @@ export function PlanCard({ plan }: PlanCardProps) {
               Nie masz jeszcze planu
             </Text>
             <Text className="mt-1 text-body text-text-secondary">
-              Kreator planów jest w przygotowaniu. Zobacz przykładowe programy.
+              Utwórz plan z ćwiczeniami z katalogu wger albo własnymi.
             </Text>
           </>
         )}
         <View className="mt-4">
           <Button
-            label={plan ? "Zobacz plan" : "Przeglądaj programy"}
+            label={plan ? "Zobacz plan" : "Utwórz plan"}
             size="sm"
             fullWidth={false}
             onPress={() =>
@@ -76,7 +67,7 @@ export function PlanCard({ plan }: PlanCardProps) {
                     pathname: "/plans/[id]",
                     params: { id: plan.id },
                   })
-                : router.push("/plans")
+                : router.push("/plans/editor")
             }
           />
         </View>

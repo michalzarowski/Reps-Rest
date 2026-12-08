@@ -27,9 +27,9 @@ Pin `lucide-react-native@0.577.0` (1.x breaks Metro resolution on SDK 54).
 | `app/` | Routes and navigation only — thin screens that render feature modules |
 | `src/features/*` | Feature UI and upcoming domain logic per module |
 | `src/components/ui/` | Shared presentational components (`GlassSurface` is the card material) |
-| `src/services/api/` | HTTP client + wger stubs; no UI |
+| `src/services/api/` | HTTP client + wger catalogue (`fetchExerciseCatalogPage`); no UI. Normalization lives in `src/utils/exercises.ts` |
 | `src/services/storage/` | Only AsyncStorage access; JSON + `schemaVersion` |
-| `src/context/` | Narrow providers composed in `AppProviders` (Settings → Theme → Records → BodyWeight) |
+| `src/context/` | Narrow providers composed in `AppProviders` (Settings → Theme → Records → BodyWeight → WorkoutPlans) |
 | `src/types/` | Domain TypeScript models |
 | `src/utils/` | Pure helpers (formulas belong here for unit testing) |
 | `src/theme/` | Design tokens (canonical, dark + light), `themeVars`, navigation theme |
@@ -61,7 +61,7 @@ Import alias: `@/*` → `src/*`.
 - The tab bar is the navigator's standard in-flow bar (`useTabScreenOptions`); do not make it absolute or floating.
 - Do not use absolute positioning for page layout.
 - Use `confirmAction` / `showMessage` instead of `Alert.alert` with buttons (no-op on web).
-- Extra routes (root stack, no tab bar): `/profile`, `/plans/[id]`. Nested stacks set `unstable_settings.initialRouteName = 'index'` so deep links keep a back target.
+- Extra routes (root stack, no tab bar): `/profile`, `/plans/[id]` (saved plan, else example program), `/plans/editor` (`?id=` edits), `/plans/catalog`, `/plans/item?itemId=`, `/plans/custom-exercise` (`?id=` edits). The plan being edited lives as `draft` in `WorkoutPlansProvider`, shared by editor, catalogue and item screens. Nested stacks set `unstable_settings.initialRouteName = 'index'` so deep links keep a back target.
 
 ## Rules
 
@@ -78,7 +78,8 @@ Import alias: `@/*` → `src/*`.
 - Tabs: Główna, Narzędzia, Plany, Postępy (standard tab bar, teal active tint)
 - Tools stack: 1RM, Timer, Plates, Records (list / exercise history / form)
 - Progress stack: overview, weight form (`?id=` edits), history, body profile (height + goal)
-- Stack: Profile, Plan detail
+- Stack: Profile, Plan detail, Plan editor, Exercise catalogue, Plan item, Custom exercise
+- Plan items store a snapshot of their `Exercise` so saved plans work offline.
 
 ## Verification
 

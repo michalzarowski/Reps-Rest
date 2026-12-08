@@ -4,6 +4,7 @@ import { BodyWeightProvider } from './BodyWeightContext';
 import { RecordsProvider } from './RecordsContext';
 import { SettingsProvider } from './SettingsContext';
 import { ThemeProvider } from './ThemeContext';
+import { WorkoutPlansProvider } from './WorkoutPlansContext';
 
 /**
  * Root composition of app-wide providers.
@@ -14,7 +15,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <SettingsProvider>
       <ThemeProvider>
         <RecordsProvider>
-          <BodyWeightProvider>{children}</BodyWeightProvider>
+          <BodyWeightProvider>
+            <WorkoutPlansProvider>{children}</WorkoutPlansProvider>
+          </BodyWeightProvider>
         </RecordsProvider>
       </ThemeProvider>
     </SettingsProvider>

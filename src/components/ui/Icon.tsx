@@ -4,7 +4,9 @@ import {
   Calendar,
   ChartLine,
   Check,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   CircleAlert,
   ClipboardList,
   Disc3,
@@ -31,6 +33,7 @@ import {
   Trophy,
   User,
   Wrench,
+  WifiOff,
   X,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -50,6 +53,8 @@ const icons = {
   trophy: Trophy,
   dumbbell: Dumbbell,
   chevronRight: ChevronRight,
+  chevronUp: ChevronUp,
+  chevronDown: ChevronDown,
   play: Play,
   pause: Pause,
   rotateCcw: RotateCcw,
@@ -73,6 +78,7 @@ const icons = {
   sun: Sun,
   moon: Moon,
   smartphone: Smartphone,
+  wifiOff: WifiOff,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

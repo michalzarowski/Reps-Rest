@@ -191,9 +191,9 @@ Szczegółowe konwencje dla agentów i dalszej pracy: zob. `AGENTS.md`.
 
 | Model | Przykładowe pola |
 |---|---|
-| `Exercise` | `id`, `name`, `muscleGroups`, `equipment`, `source`, `isCustom` |
-| `WorkoutPlan` | `id`, `name`, `createdAt`, `updatedAt`, `items[]` |
-| `WorkoutPlanItem` | `exerciseId`, `order`, `sets`, `repMin`, `repMax`, `restSeconds`, `notes` |
+| `Exercise` | `id` (`wger:<id>` / `custom_…`), `name`, `muscleGroups`, `equipment`, `category`, `source`, `isCustom`, `wgerId?` |
+| `WorkoutPlan` | `id`, `name`, `notes?`, `createdAt`, `updatedAt`, `items[]` |
+| `WorkoutPlanItem` | `id`, `exerciseId`, `exercise` (kopia ćwiczenia — plan działa offline), `order`, `sets`, `repMin`, `repMax`, `restSeconds`, `notes?` |
 | `PersonalRecord` | `id`, `exerciseName`, `exerciseKey`, `exerciseId?`, `weightKg`, `reps`, `date`, `notes?`, `createdAt`, `updatedAt` |
 | `BodyWeightEntry` | `id`, `date`, `weightKg`, `createdAt`, `updatedAt` (jeden pomiar na dzień) |
 | `TimerPreset` | `id`, `name`, `rounds`, `workSeconds`, `restSeconds`, `warmupSeconds` |
@@ -205,9 +205,9 @@ Wewnętrznie warto przechowywać masy w jednej jednostce (np. kg), a dopiero prz
 
 Aktualny stan ekranów:
 
-1. **Główna** — powitanie i przycisk profilu, karta planu (uczciwy pusty stan, bo plany nie są jeszcze zapisywane), szybkie narzędzia, „Twoje postępy” z ostatnim pomiarem masy ciała, trendem i ostatnimi rekordami z dziennika PR.
+1. **Główna** — powitanie i przycisk profilu, karta ostatnio zmienianego planu (albo zachęta do utworzenia pierwszego), szybkie narzędzia, „Twoje postępy” z ostatnim pomiarem masy ciała, trendem i ostatnimi rekordami z dziennika PR.
 2. **Narzędzia** — lista modułów: 1RM, timer, konwerter talerzy, dziennik PR.
-3. **Plany** — przykładowe programy z filtrem kategorii i ekranem szczegółów (wyraźnie oznaczone jako przykłady).
+3. **Plany** — własne plany zapisane na urządzeniu (lista, szczegóły, kreator i edycja, katalog ćwiczeń wger + ćwiczenia własne) oraz przykładowe programy z filtrem kategorii (wyraźnie oznaczone jako przykłady).
 4. **Postępy** — masa ciała (ostatni pomiar, trend, wykres, BMI, cel, historia) oraz podsumowanie dziennika PR.
 5. **Profil i ustawienia** — wybór motywu, liczba wpisów PR i pomiarów, skrót do wzrostu i celu, wersja aplikacji.
 
@@ -215,7 +215,7 @@ Docelowa zawartość ekranów (do implementacji etapami):
 
 - **1RM / talerze / timer / rekordy** — pełna logika w `src/features/*` (spotkania 2–3 ✅).
 - **Postępy** — historia masy ciała, wykres i BMI (spotkanie 4 ✅).
-- **Plany** — lista planów, edytor, katalog wger + ćwiczenia własne.
+- **Plany** — lista planów, edytor, katalog wger + ćwiczenia własne (spotkanie 5 ✅).
 - **Ustawienia** — motyw ✅, wzrost i cel ✅; jednostki i talerze później.
 
 ## 7. Harmonogram — 5 spotkań
@@ -228,7 +228,7 @@ Plan zakłada pięć spotkań roboczych, każde około 90–120 minut. Kolejnoś
 | **2. Kalkulatory i logika domenowa** ✅ | Implementacja kalkulatora 1RM (Epley/Brzycki), walidacja; konwerter obciążeń z masą gryfu i talerzami na jedną stronę; proste testy funkcji obliczeniowych; dopracowanie formularzy. | Kalkulatory poprawnie liczą typowe przypadki, odrzucają nieprawidłowe dane i pokazują czytelne komunikaty. |
 | **3. Timer i dziennik PR** ✅ | Timer z rundami/przerwami, start/pauza/reset i presetami; dziennik rekordów; zapis i odczyt lokalny; obsługa błędów zapisu oraz ponownego uruchomienia aplikacji. | Ustawiony timer działa zgodnie z parametrami, a dodane rekordy zostają zachowane po zamknięciu i ponownym uruchomieniu aplikacji. |
 | **4. Postępy: masa ciała i BMI** ✅ | Historia masy ciała z datą; wzrost i BMI jako orientacyjny wskaźnik; opcjonalny cel opisujący trend; wykres zmian masy (jedna biblioteka zgodna z Expo); ekran Postępy na prawdziwych danych z AsyncStorage; testy logiki. | Pomiary zostają zachowane po ponownym uruchomieniu, wykres i trend liczą się z zapisanych danych, a BMI jest opisane z ograniczeniami. |
-| **5. Kreator planów, katalog ćwiczeń i prezentacja** | Modele `Exercise` i `WorkoutPlan`; tworzenie/edycja planu; dodawanie ćwiczeń; integracja wger; stany ładowania, pustego wyniku i błędu sieci; ćwiczenia własne; testy manualne całej aplikacji, poprawki UI, finalne README i przygotowanie demonstracji. Jeśli zostanie czas: eksport CSV. | Użytkownik tworzy i zapisuje plan z ćwiczeniami z katalogu lub własnymi (także offline po wcześniejszym zapisaniu). Wszystkie funkcje bazowe są możliwe do zademonstrowania. |
+| **5. Kreator planów, katalog ćwiczeń i prezentacja** ✅ kreator i katalog | Modele `Exercise` i `WorkoutPlan`; tworzenie/edycja planu; dodawanie ćwiczeń; integracja wger; stany ładowania, pustego wyniku i błędu sieci; ćwiczenia własne; testy manualne całej aplikacji, poprawki UI, finalne README i przygotowanie demonstracji. Jeśli zostanie czas: eksport CSV. | Użytkownik tworzy i zapisuje plan z ćwiczeniami z katalogu lub własnymi (także offline po wcześniejszym zapisaniu). Wszystkie funkcje bazowe są możliwe do zademonstrowania. |
 
 ### Status spotkania 2 (kalkulatory)
 
@@ -292,6 +292,28 @@ Ograniczenia 4:
 - Data wpisywana jako `RRRR-MM-DD` (bez natywnego date pickera), jak w dzienniku PR.
 - Wykres pokazuje do 30 ostatnich pomiarów, bez przewijania i powiększania.
 
+### Status spotkania 5 (kreator planów i katalog ćwiczeń)
+
+Ukończone:
+
+- **Modele** — `Exercise`, `WorkoutPlan`, `WorkoutPlanItem` w `src/types`. Każda pozycja planu przechowuje kopię ćwiczenia, więc zapisany plan otwiera się bez internetu i nie zależy od zmian w katalogu.
+- **Kreator** — tworzenie i edycja planu (nazwa, opis), dodawanie ćwiczeń, zmiana kolejności strzałkami, usuwanie, serie / zakres powtórzeń (`8-12` albo `5`) / przerwa / notatka dla każdego ćwiczenia. Walidacja: nazwa wymagana i unikalna, min. 1 ćwiczenie, serie 1–20, powtórzenia 1–100, przerwa 0–600 s. Pytanie przed wyjściem z niezapisanymi zmianami.
+- **Katalog wger** — `/exerciseinfo/` (bez klucza API), strony po 30 ćwiczeń z „Wczytaj więcej”, filtr kategorii po stronie serwera, wyszukiwanie po nazwie / mięśniu / sprzęcie wśród wczytanych. Dane normalizowane do `Exercise` (`src/utils/exercises.ts`): nazwa z tłumaczenia angielskiego, kategorie, sprzęt i główne mięśnie przetłumaczone na polski, brakujące pola nie psują listy.
+- **Stany** — ładowanie, pusty wynik, brak internetu / przekroczony czas / błąd serwera z przyciskiem „Spróbuj ponownie”; przy awarii katalogu zakładka „Lokalne” pokazuje ćwiczenia własne i te z zapisanych planów.
+- **Ćwiczenia własne** — dodawanie (od razu trafia do edytowanego planu), edycja (aktualizuje kopie w planach), usuwanie (plany zachowują swoją kopię).
+- **Persystencja** — AsyncStorage (`storageKeys.workoutPlans`, `storageKeys.customExercises`) przez `src/services/workoutPlans.ts` + `WorkoutPlansProvider` (kolejka zapisów, brak nadpisywania pustą listą przy błędzie odczytu, odrzucanie uszkodzonych pozycji).
+- **UI** — zakładka Plany: „Moje plany” + przykładowe programy; szczegóły planu; karta planu na Głównej pokazuje ostatnio zmieniany plan.
+- **Testy** — Vitest: `src/utils/workoutPlans.test.ts`, `src/utils/exercises.test.ts`, `src/services/workoutPlans.test.ts`, `src/services/api/wger.test.ts` (łącznie: `npm test`).
+
+Ograniczenia 5:
+
+- Wyszukiwanie działa w obrębie wczytanych stron katalogu (API `exerciseinfo` nie filtruje po nazwie); w razie potrzeby wystarczy wczytać więcej.
+- Nazwy ćwiczeń z wger są po angielsku — polskich tłumaczeń w katalogu jest bardzo mało.
+- Katalog wger nie jest zapisywany w całości offline; offline dostępne są ćwiczenia własne i te użyte w planach.
+- Brak dziennika wykonanych treningów na podstawie planu (serie, ciężary) — poza zakresem MVP.
+
+Pozostało do spotkania 5: testy manualne całej aplikacji, poprawki UI, przygotowanie demonstracji (i ewentualnie eksport CSV).
+
 ### Kolejność priorytetów przy opóźnieniach
 
 1. Zachować sprawne działanie i lokalny zapis danych.
@@ -332,7 +354,7 @@ npm install
 # Sprawdzenie typów
 npm run typecheck
 
-# Testy jednostkowe (kalkulatory, timer, dziennik PR)
+# Testy jednostkowe (kalkulatory, timer, dziennik PR, masa ciała, plany i katalog)
 npm test
 
 # Serwer deweloperski (równoważnie: npm start)
